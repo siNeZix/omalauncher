@@ -230,7 +230,7 @@ fun PermissionsScreen(
                     runtime.widgets.media::openAccessSettings,
                     runtime.widgets.media::openAccessSettings,
                 ),
-                // Foss only: MANAGE_EXTERNAL_STORAGE for full /sdcard (play never declares it).
+                // Play refuses MANAGE_EXTERNAL_STORAGE for the launcher; only foss declares it.
                 if (PhoneStorage.offered(context)) {
                     val openStorage = { PhoneStorage.openSettings(context) }
                     Permission(

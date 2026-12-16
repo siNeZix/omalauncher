@@ -95,10 +95,7 @@ class MainActivity : ComponentActivity() {
         startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
     }
 
-    /**
-     * Foss only: all-files access for the guest's /sdcard ([PhoneStorage], bound in [dev.omalauncher.linux.Proot]).
-     * On Android 11+ the manifest permission alone grants nothing — opens Android's all-files page once.
-     */
+    /** Android 11+: opens all-files settings once for /sdcard when the foss flavor declares it. */
     private fun requestStorageAccess() {
         if (!PhoneStorage.offered(this) || PhoneStorage.granted()) return
         val prefs = LauncherData.prefs(this)

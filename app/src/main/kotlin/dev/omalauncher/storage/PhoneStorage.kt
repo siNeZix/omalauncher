@@ -16,10 +16,8 @@ import java.io.File
 /**
  * Android shows an app without the storage permission only the files it made in shared storage itself, and lets it
  * make them only where they belong (any file in Download and Documents, pictures in Pictures and DCIM, …). Android 10
- * gives it no path into it at all.
- *
- * The foss flavor declares [Manifest.permission.MANAGE_EXTERNAL_STORAGE]: once the user allows all-files access,
- * Linux sees the real phone storage at [GUEST] (read and write), as Termux does. The play flavor never declares it.
+ * gives it no path into it at all. Play refuses [Manifest.permission.MANAGE_EXTERNAL_STORAGE] for the launcher, so
+ * only the foss flavor declares it; once allowed, Linux sees the real phone storage at [GUEST].
  */
 object PhoneStorage {
     /** Where Linux sees it, as Termux and Android's own shell do: a guest path, not Android's. */
@@ -28,17 +26,17 @@ object PhoneStorage {
 
     fun supported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-    /** Whether this build can ask for all-files access (foss only). */
+    /** Play builds never declare all-files access; foss does. */
     fun offered(context: Context): Boolean =
         supported() && context.declares(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
 
-    /** Whether Linux has full shared-storage access. Can change while the launcher is away, in Android's settings. */
+    /** Android allows all files; can change while the launcher is away, in its settings. */
     fun granted(): Boolean = supported() && Environment.isExternalStorageManager()
 
     /** The storage itself, /storage/emulated/0 for the phone's owner. */
     val root: File get() = Environment.getExternalStorageDirectory()
 
-    /** Opens Android's switch for it, the launcher's own; failing that (some ROMs), the list of every app's. */
+    /** Android's all-files page for this app; failing that (some ROMs), the list of every app's. */
     @RequiresApi(Build.VERSION_CODES.R)
     fun openSettings(context: Context) {
         val own = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.fromParts("package", context.packageName, null))
