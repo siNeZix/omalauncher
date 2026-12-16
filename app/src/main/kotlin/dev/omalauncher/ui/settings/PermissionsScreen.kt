@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.omalauncher.net.LocalNetwork
 import dev.omalauncher.R
+import dev.omalauncher.storage.PhoneStorage
 import dev.omalauncher.system.ScreenLock
 import dev.omalauncher.Runtime
 import dev.omalauncher.system.declares
@@ -229,6 +230,19 @@ fun PermissionsScreen(
                     runtime.widgets.media::openAccessSettings,
                     runtime.widgets.media::openAccessSettings,
                 ),
+                // Foss only: MANAGE_EXTERNAL_STORAGE for full /sdcard (play never declares it).
+                if (PhoneStorage.offered(context)) {
+                    val openStorage = { PhoneStorage.openSettings(context) }
+                    Permission(
+                        R.string.permissions_storage,
+                        stringResource(R.string.permissions_storage_uses, PhoneStorage.GUEST),
+                        PhoneStorage.granted(),
+                        openStorage,
+                        openStorage,
+                    )
+                } else {
+                    null
+                },
             )
         Column(Modifier.verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (runtime.bootstrap.wanted) PhoneFoldersRow(runtime.phoneFolders)

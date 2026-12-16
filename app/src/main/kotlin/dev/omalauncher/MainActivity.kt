@@ -45,6 +45,7 @@ import dev.omalauncher.ui.home.LauncherState
 import dev.omalauncher.ui.home.PromptRequest
 import dev.omalauncher.widgets.market.Share
 import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.storage.PhoneStorage
 import dev.omalauncher.system.AppLanguage
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             snapshotFlow { runtime.launcherReady }.first { it }
             withResumed { requestHomeRole() }
+            withResumed { requestStorageAccess() }
         }
     }
 
@@ -91,6 +93,18 @@ class MainActivity : ComponentActivity() {
         prefs.edit { putBoolean("home_role_asked", true) }
         @Suppress("DEPRECATION")
         startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 1)
+    }
+
+    /**
+     * Foss only: all-files access for the guest's /sdcard ([PhoneStorage], bound in [dev.omalauncher.linux.Proot]).
+     * On Android 11+ the manifest permission alone grants nothing — opens Android's all-files page once.
+     */
+    private fun requestStorageAccess() {
+        if (!PhoneStorage.offered(this) || PhoneStorage.granted()) return
+        val prefs = LauncherData.prefs(this)
+        if (prefs.getBoolean("storage_access_asked", false)) return
+        prefs.edit { putBoolean("storage_access_asked", true) }
+        PhoneStorage.openSettings(this)
     }
 
     /** Debug builds: `--es exec foot`, or `--es theme kanagawa` (scripts/collage-captures.sh). */

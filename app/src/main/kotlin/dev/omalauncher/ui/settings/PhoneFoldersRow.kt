@@ -70,7 +70,7 @@ internal fun PhoneFoldersRow(folders: PhoneFolders) {
         BasicText(stringResource(R.string.permissions_folders_title), style = Mono.copy(fontSize = TextSize.Item))
         val small = Mono.copy(color = Palette.muted, fontSize = TextSize.Small)
         BasicText(stringResource(R.string.permissions_folders_about), style = small)
-        if (PhoneStorage.supported()) {
+        if (PhoneStorage.supported() && !PhoneStorage.granted()) {
             Spacer(Modifier.height(4.dp))
             BasicText(stringResource(R.string.permissions_folders_sdcard, PhoneStorage.GUEST), style = small)
         }

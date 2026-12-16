@@ -83,15 +83,18 @@ you can ask one to tell you when a long task is done. `phone`, its name before 0
 
 ### Phone files
 
-The launcher asks for no storage permission. Linux has `/sdcard`, but Android
-shows it only the files Linux saved there itself: what it puts in
-`/sdcard/Download` or `/sdcard/Documents` (pictures in `/sdcard/Pictures`), your
-other apps see too (Android 11 and newer). For your own photos, downloads and
-documents, add folders at the top of settings, permissions, in Android's folder
-picker. Files shows them under "phone folders", where you can open, copy, move,
-rename and delete files and copy them to and from Linux; agents reach them
-through the `omalauncher` commands above. Android keeps the access until you
-remove the folder there.
+**This foss fork** asks for all-files access (`MANAGE_EXTERNAL_STORAGE`) so Linux
+can read and write the phone's real shared storage at `/sdcard` (same idea as
+Termux's `termux-setup-storage`). After install, the launcher opens Android's
+"all files" page once; you can also turn it on later under settings →
+permissions → **phone storage**. With that allowed, paths like
+`/sdcard/Syncthing` work from the guest.
+
+Without that permission (or on the Play flavor, which never declares it), Linux
+still has `/sdcard`, but Android shows it only the files Linux saved there
+itself. You can also add folders at the top of settings → permissions, in
+Android's folder picker: Files shows them under "phone folders", and agents
+reach them through the `omalauncher` commands above.
 
 Files also get into Linux from Android's share sheet: while Linux is installed,
 other apps' share sheets list **Linux**, and what you share there is saved in
